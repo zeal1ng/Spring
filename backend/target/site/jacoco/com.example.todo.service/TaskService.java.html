@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="ru"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">todo</a> &gt; <a href="index.source.html" class="el_package">com.example.todo.service</a> &gt; <span class="el_source">TaskService.java</span></div><h1>TaskService.java</h1><pre class="source lang-java linenums">package com.example.todo.service;
+
+import com.example.todo.dto.*;
+import com.example.todo.model.*;
+import com.example.todo.repository.CategoryRepository;
+import com.example.todo.repository.TaskRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Instant;
+import java.util.List;
+
+import static org.springframework.http.HttpStatus.*;
+
+@Service
+public class TaskService {
+    private final TaskRepository taskRepository;
+    private final CategoryRepository categoryRepository;
+    private final CurrentUserService currentUserService;
+
+<span class="nc" id="L22">    public TaskService(TaskRepository taskRepository, CategoryRepository categoryRepository, CurrentUserService currentUserService) {</span>
+<span class="nc" id="L23">        this.taskRepository = taskRepository;</span>
+<span class="nc" id="L24">        this.categoryRepository = categoryRepository;</span>
+<span class="nc" id="L25">        this.currentUserService = currentUserService;</span>
+<span class="nc" id="L26">    }</span>
+
+    @Transactional(readOnly = true)
+    public List&lt;TaskDto&gt; listMine() {
+<span class="nc" id="L30">        User user = currentUserService.get();</span>
+
+<span class="nc" id="L32">        return taskRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).stream().map(this::toDto).toList();</span>
+    }
+
+    @Transactional
+    public TaskDto create(CreateTaskRequest req) {
+<span class="nc" id="L37">        User user = currentUserService.get();</span>
+<span class="nc" id="L38">        TaskItem task = new TaskItem();</span>
+<span class="nc" id="L39">        task.setTitle(req.title().trim());</span>
+<span class="nc" id="L40">        task.setBody(req.body());</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        task.setPriority(req.priority() != null ? req.priority() : TaskPriority.NORMAL);</span>
+<span class="nc" id="L42">        task.setStatus(TaskStatus.INCOMPLETED);</span>
+<span class="nc" id="L43">        task.setUser(user);</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (req.categoryId() != null) {</span>
+<span class="nc" id="L45">            task.setCategory(getOwnedCategory(req.categoryId(), user.getId()));</span>
+        }
+<span class="nc" id="L47">        return toDto(taskRepository.save(task));</span>
+    }
+
+    @Transactional
+    public TaskDto update(Long id, UpdateTaskRequest req) {
+<span class="nc" id="L52">        User user = currentUserService.get();</span>
+<span class="nc" id="L53">        TaskItem task = taskRepository.findByIdAndUserId(id, user.getId())</span>
+<span class="nc" id="L54">                .orElseThrow(() -&gt; new ResponseStatusException(NOT_FOUND, &quot;Task not found&quot;));</span>
+<span class="nc bnc" id="L55" title="All 4 branches missed.">        if (req.title() != null &amp;&amp; !req.title().isBlank()) task.setTitle(req.title().trim());</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (req.body() != null) task.setBody(req.body());</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (req.priority() != null) task.setPriority(req.priority());</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (req.status() != null) {</span>
+<span class="nc" id="L59">            task.setStatus(req.status());</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">            task.setCompletedAt(req.status() == TaskStatus.COMPLETED ? Instant.now() : null);</span>
+        }
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        if (Boolean.TRUE.equals(req.clearCategory())) {</span>
+<span class="nc" id="L63">            task.setCategory(null);</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        } else if (req.categoryId() != null) {</span>
+<span class="nc" id="L65">            task.setCategory(getOwnedCategory(req.categoryId(), user.getId()));</span>
+        }
+<span class="nc" id="L67">        return toDto(taskRepository.save(task));</span>
+    }
+
+    @Transactional
+    public void delete(Long id) {
+<span class="nc" id="L72">        User user = currentUserService.get();</span>
+<span class="nc" id="L73">        TaskItem task = taskRepository.findByIdAndUserId(id, user.getId())</span>
+<span class="nc" id="L74">                .orElseThrow(() -&gt; new ResponseStatusException(NOT_FOUND, &quot;Task not found&quot;));</span>
+<span class="nc" id="L75">        taskRepository.delete(task);</span>
+<span class="nc" id="L76">    }</span>
+
+    @Transactional
+    public TaskDto toggle(Long id) {
+<span class="nc" id="L80">        User user = currentUserService.get();</span>
+<span class="nc" id="L81">        TaskItem task = taskRepository.findByIdAndUserId(id, user.getId())</span>
+<span class="nc" id="L82">                .orElseThrow(() -&gt; new ResponseStatusException(NOT_FOUND, &quot;Task not found&quot;));</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (task.getStatus() == TaskStatus.COMPLETED) {</span>
+<span class="nc" id="L84">            task.setStatus(TaskStatus.INCOMPLETED);</span>
+<span class="nc" id="L85">            task.setCompletedAt(null);</span>
+<span class="nc" id="L86">        } else {</span>
+<span class="nc" id="L87">            task.setStatus(TaskStatus.COMPLETED);</span>
+<span class="nc" id="L88">            task.setCompletedAt(Instant.now());</span>
+        }
+<span class="nc" id="L90">        return toDto(taskRepository.save(task));</span>
+    }
+
+    private Category getOwnedCategory(Long categoryId, Long userId) {
+<span class="nc" id="L94">        Category category = categoryRepository.findById(categoryId)</span>
+<span class="nc" id="L95">                .orElseThrow(() -&gt; new ResponseStatusException(BAD_REQUEST, &quot;Category not found&quot;));</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">        if (!category.getUser().getId().equals(userId)) {</span>
+<span class="nc" id="L97">            throw new ResponseStatusException(FORBIDDEN, &quot;Category access denied&quot;);</span>
+        }
+<span class="nc" id="L99">        return category;</span>
+    }
+
+    private TaskDto toDto(TaskItem t) {
+<span class="nc" id="L103">        return new TaskDto(t.getId(), t.getTitle(), t.getBody(), t.getStatus(), t.getPriority(),</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">                t.getCategory() != null ? t.getCategory().getId() : null,</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">                t.getCategory() != null ? t.getCategory().getName() : null,</span>
+<span class="nc" id="L106">                t.getCreatedAt(), t.getCompletedAt());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

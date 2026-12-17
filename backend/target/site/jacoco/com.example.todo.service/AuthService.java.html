@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="ru"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">todo</a> &gt; <a href="index.source.html" class="el_package">com.example.todo.service</a> &gt; <span class="el_source">AuthService.java</span></div><h1>AuthService.java</h1><pre class="source lang-java linenums">package com.example.todo.service;
+
+import com.example.todo.dto.AuthResponse;
+import com.example.todo.dto.LoginRequest;
+import com.example.todo.model.User;
+import com.example.todo.repository.UserRepository;
+import com.example.todo.security.JwtService;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+
+@Service
+public class AuthService {
+    private final UserRepository userRepository;
+    private final JwtService jwtService;
+    private final AuthenticationManager authenticationManager;
+
+<span class="nc" id="L21">    public AuthService(UserRepository userRepository, JwtService jwtService,</span>
+                       AuthenticationManager authenticationManager) {
+<span class="nc" id="L23">        this.userRepository = userRepository;</span>
+<span class="nc" id="L24">        this.jwtService = jwtService;</span>
+<span class="nc" id="L25">        this.authenticationManager = authenticationManager;</span>
+<span class="nc" id="L26">    }</span>
+
+    public AuthResponse login(LoginRequest request) {
+<span class="nc" id="L29">        authenticationManager.authenticate(</span>
+<span class="nc" id="L30">                new UsernamePasswordAuthenticationToken(request.username(), request.password()));</span>
+<span class="nc" id="L31">        User user = userRepository.findByUsername(request.username())</span>
+<span class="nc" id="L32">                .orElseThrow(() -&gt; new ResponseStatusException(BAD_REQUEST, &quot;Invalid credentials&quot;));</span>
+<span class="nc" id="L33">        return new AuthResponse(jwtService.generateToken(user), user.getUsername(), user.getRole().name());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
