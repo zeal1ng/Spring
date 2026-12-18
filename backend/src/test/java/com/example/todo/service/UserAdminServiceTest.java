@@ -1,9 +1,14 @@
 package com.example.todo.service;
 
 import com.example.todo.dto.CreateUserRequest;
+import com.example.todo.dto.TaskDto;
 import com.example.todo.dto.UserDto;
+
+import com.example.todo.model.TaskPriority;
+import com.example.todo.model.TaskStatus;
 import com.example.todo.model.User;
 import com.example.todo.model.UserRole;
+
 import com.example.todo.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,8 +37,11 @@ class UserAdminServiceTest {
     private CurrentUserService currentUserService;
     @Mock
     private PasswordEncoder passwordEncoder;
+    @Mock
+    private TaskService taskService;
     @InjectMocks
     private UserAdminService userAdminService;
+
 
     private User admin;
     private User regular;
@@ -74,7 +83,52 @@ class UserAdminServiceTest {
     }
 
     @Test
+    void listUsers_adminReturnsUserDtos() {
+        when(currentUserService.get()).thenReturn(admin);
+        when(userRepository.findAllByOrderByUsernameAsc()).thenReturn(List.of(admin, regular));
+
+        assertEquals(List.of(new UserDto(1L, "admin"), new UserDto(2L, "user")),
+                userAdminService.listUsers());
+    }
+
+    @Test
+    void listUserTasks_adminReturnsSelectedUserTasks() {
+        TaskDto task = new TaskDto(10L, "Task", null, TaskStatus.INCOMPLETED, TaskPriority.NORMAL,
+                null, null, null, null);
+        when(currentUserService.get()).thenReturn(admin);
+        when(userRepository.findById(2L)).thenReturn(Optional.of(regular));
+        when(taskService.listByUser(2L)).thenReturn(List.of(task));
+
+        assertEquals(List.of(task), userAdminService.listUserTasks(2L));
+    }
+
+    @Test
+    void listUserTasks_nonAdmin_forbidden() {
+        when(currentUserService.get()).thenReturn(regular);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> userAdminService.listUserTasks(2L));
+
+        assertEquals(FORBIDDEN, ex.getStatusCode());
+        verifyNoInteractions(taskService);
+        verify(userRepository, never()).findById(any());
+    }
+
+    @Test
+    void listUserTasks_notFound_throws() {
+        when(currentUserService.get()).thenReturn(admin);
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> userAdminService.listUserTasks(99L));
+
+        assertEquals(NOT_FOUND, ex.getStatusCode());
+        verifyNoInteractions(taskService);
+    }
+
+    @Test
     void createUser_duplicateUsername_throwsBadRequest() {
+
         when(currentUserService.get()).thenReturn(admin);
         when(userRepository.existsByUsername("alice")).thenReturn(true);
 
@@ -118,5 +172,15 @@ class UserAdminServiceTest {
                 () -> userAdminService.deleteUser(99L));
 
         assertEquals(NOT_FOUND, ex.getStatusCode());
+    }
+
+    @Test
+    void deleteUser_adminDeletesAnotherUser() {
+        when(currentUserService.get()).thenReturn(admin);
+        when(userRepository.findById(2L)).thenReturn(Optional.of(regular));
+
+        userAdminService.deleteUser(2L);
+
+        verify(userRepository).delete(regular);
     }
 }

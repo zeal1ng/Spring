@@ -12,17 +12,17 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 public class CurrentUserService {
     private final UserRepository userRepository;
 
-<span class="nc" id="L15">    public CurrentUserService(UserRepository userRepository) {</span>
-<span class="nc" id="L16">        this.userRepository = userRepository;</span>
-<span class="nc" id="L17">    }</span>
+<span class="fc" id="L15">    public CurrentUserService(UserRepository userRepository) {</span>
+<span class="fc" id="L16">        this.userRepository = userRepository;</span>
+<span class="fc" id="L17">    }</span>
 
     public User get() {
-<span class="nc" id="L20">        var auth = SecurityContextHolder.getContext().getAuthentication();</span>
-<span class="nc bnc" id="L21" title="All 4 branches missed.">        if (auth == null || auth.getName() == null) {</span>
-<span class="nc" id="L22">            throw new ResponseStatusException(UNAUTHORIZED, &quot;Unauthorized&quot;);</span>
+<span class="fc" id="L20">        var auth = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        if (auth == null || auth.getName() == null) {</span>
+<span class="fc" id="L22">            throw new ResponseStatusException(UNAUTHORIZED, &quot;Unauthorized&quot;);</span>
         }
-<span class="nc" id="L24">        return userRepository.findByUsername(auth.getName())</span>
-<span class="nc" id="L25">                .orElseThrow(() -&gt; new ResponseStatusException(UNAUTHORIZED, &quot;Unauthorized&quot;));</span>
+<span class="fc" id="L24">        return userRepository.findByUsername(auth.getName())</span>
+<span class="fc" id="L25">                .orElseThrow(() -&gt; new ResponseStatusException(UNAUTHORIZED, &quot;Unauthorized&quot;));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

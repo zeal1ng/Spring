@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -80,7 +81,51 @@ class TaskServiceTest {
     }
 
     @Test
+    void listMine_mapsTasksAndOwnedCategory() {
+        Category category = new Category();
+        category.setId(5L);
+        category.setName("Work");
+        TaskItem task = new TaskItem();
+        task.setId(10L);
+        task.setTitle("Task");
+        task.setStatus(TaskStatus.INCOMPLETED);
+        task.setPriority(TaskPriority.NORMAL);
+        task.setUser(user);
+        task.setCategory(category);
+        when(currentUserService.get()).thenReturn(user);
+        when(taskRepository.findByUserIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(task));
+
+        TaskDto result = taskService.listMine().get(0);
+
+        assertEquals("Task", result.title());
+        assertEquals(5L, result.categoryId());
+        assertEquals("Work", result.categoryName());
+    }
+
+    @Test
+    void listByUser_mapsTasksOfRequestedUser() {
+        Category category = new Category();
+        category.setId(5L);
+        category.setName("Work");
+        TaskItem task = new TaskItem();
+        task.setId(11L);
+        task.setTitle("Bob task");
+        task.setStatus(TaskStatus.INCOMPLETED);
+        task.setPriority(TaskPriority.NORMAL);
+        task.setUser(otherUser);
+        task.setCategory(category);
+        when(taskRepository.findByUserIdOrderByCreatedAtDesc(2L)).thenReturn(List.of(task));
+
+        TaskDto result = taskService.listByUser(2L).get(0);
+
+        assertEquals("Bob task", result.title());
+        assertEquals(5L, result.categoryId());
+        assertEquals("Work", result.categoryName());
+    }
+
+    @Test
     void createTask_withCategory_checksOwnership() {
+
         Category foreignCategory = new Category();
         foreignCategory.setId(5L);
         foreignCategory.setName("Work");
@@ -160,5 +205,18 @@ class TaskServiceTest {
 
         assertEquals(NOT_FOUND, ex.getStatusCode());
         verify(taskRepository, never()).delete(any(TaskItem.class));
+    }
+
+    @Test
+    void deleteTask_deletesOwnedTask() {
+        TaskItem task = new TaskItem();
+        task.setId(55L);
+        task.setUser(user);
+        when(currentUserService.get()).thenReturn(user);
+        when(taskRepository.findByIdAndUserId(55L, 1L)).thenReturn(Optional.of(task));
+
+        taskService.delete(55L);
+
+        verify(taskRepository).delete(task);
     }
 }

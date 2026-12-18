@@ -29,10 +29,16 @@ public class TaskService {
     public List<TaskDto> listMine() {
         User user = currentUserService.get();
 
-        return taskRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).stream().map(this::toDto).toList();
+        return listByUser(user.getId());
+    }
+
+    @Transactional(readOnly = true)
+    List<TaskDto> listByUser(Long userId) {
+        return taskRepository.findByUserIdOrderByCreatedAtDesc(userId).stream().map(this::toDto).toList();
     }
 
     @Transactional
+
     public TaskDto create(CreateTaskRequest req) {
         User user = currentUserService.get();
         TaskItem task = new TaskItem();

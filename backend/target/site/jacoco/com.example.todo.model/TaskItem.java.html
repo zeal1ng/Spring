@@ -5,7 +5,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = &quot;tasks&quot;)
-<span class="nc" id="L8">public class TaskItem {</span>
+<span class="fc" id="L8">public class TaskItem {</span>
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -18,14 +18,14 @@ import java.time.Instant;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-<span class="nc" id="L21">    private TaskStatus status = TaskStatus.INCOMPLETED;</span>
+<span class="fc" id="L21">    private TaskStatus status = TaskStatus.INCOMPLETED;</span>
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-<span class="nc" id="L25">    private TaskPriority priority = TaskPriority.NORMAL;</span>
+<span class="fc" id="L25">    private TaskPriority priority = TaskPriority.NORMAL;</span>
 
     @Column(nullable = false, updatable = false)
-<span class="nc" id="L28">    private Instant createdAt = Instant.now();</span>
+<span class="fc" id="L28">    private Instant createdAt = Instant.now();</span>
 
     private Instant completedAt;
 
@@ -37,23 +37,23 @@ import java.time.Instant;
     @JoinColumn(name = &quot;category_id&quot;)
     private Category category;
 
-<span class="nc" id="L40">    public Long getId() { return id; }</span>
-<span class="nc" id="L41">    public void setId(Long id) { this.id = id; }</span>
-<span class="nc" id="L42">    public String getTitle() { return title; }</span>
-<span class="nc" id="L43">    public void setTitle(String title) { this.title = title; }</span>
-<span class="nc" id="L44">    public String getBody() { return body; }</span>
-<span class="nc" id="L45">    public void setBody(String body) { this.body = body; }</span>
-<span class="nc" id="L46">    public TaskStatus getStatus() { return status; }</span>
-<span class="nc" id="L47">    public void setStatus(TaskStatus status) { this.status = status; }</span>
-<span class="nc" id="L48">    public TaskPriority getPriority() { return priority; }</span>
-<span class="nc" id="L49">    public void setPriority(TaskPriority priority) { this.priority = priority; }</span>
-<span class="nc" id="L50">    public Instant getCreatedAt() { return createdAt; }</span>
+<span class="fc" id="L40">    public Long getId() { return id; }</span>
+<span class="fc" id="L41">    public void setId(Long id) { this.id = id; }</span>
+<span class="fc" id="L42">    public String getTitle() { return title; }</span>
+<span class="fc" id="L43">    public void setTitle(String title) { this.title = title; }</span>
+<span class="fc" id="L44">    public String getBody() { return body; }</span>
+<span class="fc" id="L45">    public void setBody(String body) { this.body = body; }</span>
+<span class="fc" id="L46">    public TaskStatus getStatus() { return status; }</span>
+<span class="fc" id="L47">    public void setStatus(TaskStatus status) { this.status = status; }</span>
+<span class="fc" id="L48">    public TaskPriority getPriority() { return priority; }</span>
+<span class="fc" id="L49">    public void setPriority(TaskPriority priority) { this.priority = priority; }</span>
+<span class="fc" id="L50">    public Instant getCreatedAt() { return createdAt; }</span>
 <span class="nc" id="L51">    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }</span>
-<span class="nc" id="L52">    public Instant getCompletedAt() { return completedAt; }</span>
-<span class="nc" id="L53">    public void setCompletedAt(Instant completedAt) { this.completedAt = completedAt; }</span>
-<span class="nc" id="L54">    public User getUser() { return user; }</span>
-<span class="nc" id="L55">    public void setUser(User user) { this.user = user; }</span>
-<span class="nc" id="L56">    public Category getCategory() { return category; }</span>
-<span class="nc" id="L57">    public void setCategory(Category category) { this.category = category; }</span>
+<span class="fc" id="L52">    public Instant getCompletedAt() { return completedAt; }</span>
+<span class="fc" id="L53">    public void setCompletedAt(Instant completedAt) { this.completedAt = completedAt; }</span>
+<span class="fc" id="L54">    public User getUser() { return user; }</span>
+<span class="fc" id="L55">    public void setUser(User user) { this.user = user; }</span>
+<span class="fc" id="L56">    public Category getCategory() { return category; }</span>
+<span class="fc" id="L57">    public void setCategory(Category category) { this.category = category; }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

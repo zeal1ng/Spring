@@ -174,8 +174,42 @@ class WebLayerTest {
     }
 
     @Test
+    @WithMockUser(username = "alice", roles = "USER")
+    void employeeTasks_asUser_returns403() throws Exception {
+        mockMvc.perform(get("/api/users/2/tasks"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").exists());
+
+        verifyNoInteractions(userAdminService);
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void employeeTasks_asAdmin_returns200() throws Exception {
+        when(userAdminService.listUserTasks(2L)).thenReturn(List.of(
+                new com.example.todo.dto.TaskDto(7L, "Task", null, com.example.todo.model.TaskStatus.INCOMPLETED,
+                        com.example.todo.model.TaskPriority.NORMAL, null, null, null, null)));
+
+        mockMvc.perform(get("/api/users/2/tasks"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(7))
+                .andExpect(jsonPath("$[0].title").value("Task"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void employeeTasks_missingUser_returns404() throws Exception {
+        when(userAdminService.listUserTasks(99L)).thenThrow(new ResponseStatusException(NOT_FOUND, "User not found"));
+
+        mockMvc.perform(get("/api/users/99/tasks"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("User not found"));
+    }
+
+    @Test
     @WithMockUser(username = "admin", roles = "ADMIN")
     void createUser_invalidDto_returns400() throws Exception {
+
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"ab\",\"password\":\"123\"}"))

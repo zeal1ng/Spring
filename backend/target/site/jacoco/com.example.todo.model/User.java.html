@@ -6,7 +6,7 @@ import java.util.List;
 
 @Entity
 @Table(name = &quot;users&quot;)
-<span class="nc" id="L9">public class User {</span>
+<span class="fc" id="L9">public class User {</span>
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -19,22 +19,22 @@ import java.util.List;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-<span class="nc" id="L22">    private UserRole role = UserRole.USER;</span>
+<span class="fc" id="L22">    private UserRole role = UserRole.USER;</span>
 
     @OneToMany(mappedBy = &quot;user&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
-<span class="nc" id="L25">    private List&lt;Category&gt; categories = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L25">    private List&lt;Category&gt; categories = new ArrayList&lt;&gt;();</span>
 
     @OneToMany(mappedBy = &quot;user&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
-<span class="nc" id="L28">    private List&lt;TaskItem&gt; tasks = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L28">    private List&lt;TaskItem&gt; tasks = new ArrayList&lt;&gt;();</span>
 
-<span class="nc" id="L30">    public Long getId() { return id; }</span>
-<span class="nc" id="L31">    public void setId(Long id) { this.id = id; }</span>
-<span class="nc" id="L32">    public String getUsername() { return username; }</span>
-<span class="nc" id="L33">    public void setUsername(String username) { this.username = username; }</span>
-<span class="nc" id="L34">    public String getPasswordHash() { return passwordHash; }</span>
-<span class="nc" id="L35">    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }</span>
-<span class="nc" id="L36">    public UserRole getRole() { return role; }</span>
-<span class="nc" id="L37">    public void setRole(UserRole role) { this.role = role; }</span>
+<span class="fc" id="L30">    public Long getId() { return id; }</span>
+<span class="fc" id="L31">    public void setId(Long id) { this.id = id; }</span>
+<span class="fc" id="L32">    public String getUsername() { return username; }</span>
+<span class="fc" id="L33">    public void setUsername(String username) { this.username = username; }</span>
+<span class="fc" id="L34">    public String getPasswordHash() { return passwordHash; }</span>
+<span class="fc" id="L35">    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }</span>
+<span class="fc" id="L36">    public UserRole getRole() { return role; }</span>
+<span class="fc" id="L37">    public void setRole(UserRole role) { this.role = role; }</span>
 <span class="nc" id="L38">    public List&lt;Category&gt; getCategories() { return categories; }</span>
 <span class="nc" id="L39">    public List&lt;TaskItem&gt; getTasks() { return tasks; }</span>
 }

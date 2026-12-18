@@ -19,39 +19,39 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CurrentUserService currentUserService;
 
-<span class="nc" id="L22">    public CategoryService(CategoryRepository categoryRepository, CurrentUserService currentUserService) {</span>
-<span class="nc" id="L23">        this.categoryRepository = categoryRepository;</span>
-<span class="nc" id="L24">        this.currentUserService = currentUserService;</span>
-<span class="nc" id="L25">    }</span>
+<span class="fc" id="L22">    public CategoryService(CategoryRepository categoryRepository, CurrentUserService currentUserService) {</span>
+<span class="fc" id="L23">        this.categoryRepository = categoryRepository;</span>
+<span class="fc" id="L24">        this.currentUserService = currentUserService;</span>
+<span class="fc" id="L25">    }</span>
 
     public List&lt;CategoryDto&gt; listMine() {
-<span class="nc" id="L28">        User user = currentUserService.get();</span>
-<span class="nc" id="L29">        return categoryRepository.findByUserIdOrderByNameAsc(user.getId())</span>
-<span class="nc" id="L30">                .stream().map(c -&gt; new CategoryDto(c.getId(), c.getName())).toList();</span>
+<span class="fc" id="L28">        User user = currentUserService.get();</span>
+<span class="fc" id="L29">        return categoryRepository.findByUserIdOrderByNameAsc(user.getId())</span>
+<span class="fc" id="L30">                .stream().map(c -&gt; new CategoryDto(c.getId(), c.getName())).toList();</span>
     }
 
     @Transactional
     public CategoryDto create(CreateCategoryRequest req) {
-<span class="nc" id="L35">        User user = currentUserService.get();</span>
-<span class="nc" id="L36">        Category c = new Category();</span>
-<span class="nc" id="L37">        c.setName(req.name().trim());</span>
-<span class="nc" id="L38">        c.setUser(user);</span>
-<span class="nc" id="L39">        Category saved = categoryRepository.save(c);</span>
-<span class="nc" id="L40">        return new CategoryDto(saved.getId(), saved.getName());</span>
+<span class="fc" id="L35">        User user = currentUserService.get();</span>
+<span class="fc" id="L36">        Category c = new Category();</span>
+<span class="fc" id="L37">        c.setName(req.name().trim());</span>
+<span class="fc" id="L38">        c.setUser(user);</span>
+<span class="fc" id="L39">        Category saved = categoryRepository.save(c);</span>
+<span class="fc" id="L40">        return new CategoryDto(saved.getId(), saved.getName());</span>
     }
 
     @Transactional
     public void delete(Long id) {
-<span class="nc" id="L45">        User user = currentUserService.get();</span>
-<span class="nc" id="L46">        Category c = categoryRepository.findById(id).orElseThrow(() -&gt; new ResponseStatusException(NOT_FOUND, &quot;Category not found&quot;));</span>
-<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (!c.getUser().getId().equals(user.getId())) {</span>
-<span class="nc" id="L48">            throw new ResponseStatusException(FORBIDDEN, &quot;Category access denied&quot;);</span>
+<span class="fc" id="L45">        User user = currentUserService.get();</span>
+<span class="fc" id="L46">        Category c = categoryRepository.findById(id).orElseThrow(() -&gt; new ResponseStatusException(NOT_FOUND, &quot;Category not found&quot;));</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (!c.getUser().getId().equals(user.getId())) {</span>
+<span class="fc" id="L48">            throw new ResponseStatusException(FORBIDDEN, &quot;Category access denied&quot;);</span>
         }
-<span class="nc bnc" id="L50" title="All 2 branches missed.">        for (var task : c.getTasks()) {</span>
-<span class="nc" id="L51">            task.setCategory(null);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (var task : c.getTasks()) {</span>
+<span class="fc" id="L51">            task.setCategory(null);</span>
         }
-<span class="nc" id="L53">        c.getTasks().clear();</span>
-<span class="nc" id="L54">        categoryRepository.delete(c);</span>
-<span class="nc" id="L55">    }</span>
+<span class="fc" id="L53">        c.getTasks().clear();</span>
+<span class="fc" id="L54">        categoryRepository.delete(c);</span>
+<span class="fc" id="L55">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

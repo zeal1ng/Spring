@@ -85,7 +85,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 <span class="fc" id="L87">        CorsConfiguration config = new CorsConfiguration();</span>
-<span class="fc" id="L88">        config.setAllowedOrigins(List.of(&quot;http://localhost:5173&quot;));</span>
+<span class="fc" id="L88">        config.setAllowedOrigins(List.of(&quot;http://localhost:5173&quot;, &quot;http://localhost:3000&quot;));</span>
 <span class="fc" id="L89">        config.setAllowedMethods(List.of(&quot;GET&quot;, &quot;POST&quot;, &quot;PUT&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;, &quot;OPTIONS&quot;));</span>
 <span class="fc" id="L90">        config.setAllowedHeaders(List.of(&quot;*&quot;));</span>
 <span class="fc" id="L91">        config.setAllowCredentials(true);</span>

@@ -69,6 +69,18 @@ class CategoryServiceTest {
     }
 
     @Test
+    void listMine_mapsOwnedCategories() {
+        Category category = new Category();
+        category.setId(3L);
+        category.setName("Work");
+        category.setUser(user);
+        when(currentUserService.get()).thenReturn(user);
+        when(categoryRepository.findByUserIdOrderByNameAsc(1L)).thenReturn(java.util.List.of(category));
+
+        assertEquals(java.util.List.of(new CategoryDto(3L, "Work")), categoryService.listMine());
+    }
+
+    @Test
     void delete_notFound_throws() {
         when(currentUserService.get()).thenReturn(user);
         when(categoryRepository.findById(9L)).thenReturn(Optional.empty());
